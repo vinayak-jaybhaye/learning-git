@@ -34,7 +34,6 @@ def list_tasks():
         status = "Done" if task["completed"] else "Pending"
         print(f'{task["id"]}. {task["title"]} [{status}]')
 
-
 def mark_task_as_complete(id):
     try:
         task_id = int(id)
@@ -43,6 +42,7 @@ def mark_task_as_complete(id):
         return
 
     tasks = load_tasks()
+
     for task in tasks:
         if task["id"] == task_id:
             task["completed"] = True
@@ -53,9 +53,27 @@ def mark_task_as_complete(id):
     print("Task not found")
 
 
+def delete_task(id):
+    try:
+        task_id = int(id)
+    except (TypeError, ValueError):
+        print("Invalid task ID")
+        return
+
+    tasks = load_tasks()
+
+    for i, task in enumerate(tasks):
+        if task["id"] == task_id:
+            del tasks[i]
+            save_tasks(tasks)
+            print("Task deleted")
+            return
+
+    print("Task not found")
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["add", "list", "complete"])
+    parser.add_argument("command", choices=["add", "list", "complete", "delete"])
     parser.add_argument("value", nargs="?")
     args = parser.parse_args()
 
@@ -69,6 +87,10 @@ def main():
         if not args.value:
             parser.error("Task ID is required")
         mark_task_as_complete(args.value)
+    elif args.command == "delete":
+        if not args.value:
+            parser.error("Task ID is required")
+        delete_task(args.value)
 
 
 if __name__ == "__main__":
