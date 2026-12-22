@@ -1,0 +1,53 @@
+import argparse
+import json
+from pathlib import Path
+
+DB = Path("tasks.json")
+
+
+def load_tasks():
+    if DB.exists():
+        return json.loads(DB.read_text())
+    return []
+
+
+def save_tasks(tasks):
+    DB.write_text(json.dumps(tasks, indent=2))
+
+
+def add_task(title):
+    tasks = load_tasks()
+    task_id = max((t["id"] for t in tasks), default=0) + 1
+
+    tasks.append({
+        "id": task_id,
+        "title": title,
+        "completed": False
+    })
+
+    save_tasks(tasks)
+    print("Task added")
+
+
+def list_tasks():
+    for task in load_tasks():
+        status = "Done" if task["completed"] else "Pending"
+        print(f'{task["id"]}. {task["title"]} [{status}]')
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("command", choices=["add", "list"])
+    parser.add_argument("value", nargs="?")
+    args = parser.parse_args()
+
+    if args.command == "add":
+        if not args.value:
+            parser.error("Task title is required")
+        add_task(args.value)
+    elif args.command == "list":
+        list_tasks()
+
+
+if __name__ == "__main__":
+    main()
