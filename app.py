@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 DB = Path("tasks.json")
+VALID_PRIORITIES = ("low", "medium", "high")
 
 
 def load_tasks():
@@ -22,7 +23,8 @@ def add_task(title):
     tasks.append({
         "id": task_id,
         "title": title,
-        "completed": False
+        "completed": False,
+        "priority": "medium"
     })
 
     save_tasks(tasks)
@@ -32,7 +34,30 @@ def add_task(title):
 def list_tasks():
     for task in load_tasks():
         status = "Done" if task["completed"] else "Pending"
-        print(f'{task["id"]}. {task["title"]} [{status}]')
+        priority = task.get("priority", "medium")
+        print(f'{task["id"]}. {task["title"]} [{status}] [Priority: {priority}]')
+
+
+def set_task_priority(id, priority):
+    if priority not in VALID_PRIORITIES:
+        print("Invalid priority. Choose from: low, medium, high")
+        return
+
+    try:
+        task_id = int(id)
+    except (TypeError, ValueError):
+        print("Invalid task ID")
+        return
+
+    tasks = load_tasks()
+    for task in tasks:
+        if task["id"] == task_id:
+            task["priority"] = priority
+            save_tasks(tasks)
+            print("Task priority updated")
+            return
+
+    print("Task not found")
 
 def mark_task_as_complete(id):
     try:
@@ -73,8 +98,9 @@ def delete_task(id):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["add", "list", "complete", "delete"])
+    parser.add_argument("command", choices=["add", "list", "complete", "delete", "priority"])
     parser.add_argument("value", nargs="?")
+    parser.add_argument("extra", nargs="?")
     args = parser.parse_args()
 
     if args.command == "add":
@@ -91,6 +117,12 @@ def main():
         if not args.value:
             parser.error("Task ID is required")
         delete_task(args.value)
+    elif args.command == "priority":
+        if not args.value:
+            parser.error("Task ID is required")
+        if not args.extra:
+            parser.error("Priority is required")
+        set_task_priority(args.value, args.extra)
 
 
 if __name__ == "__main__":
