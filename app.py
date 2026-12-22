@@ -35,9 +35,27 @@ def list_tasks():
         print(f'{task["id"]}. {task["title"]} [{status}]')
 
 
+def mark_task_as_complete(id):
+    try:
+        task_id = int(id)
+    except (TypeError, ValueError):
+        print("Invalid task ID")
+        return
+
+    tasks = load_tasks()
+    for task in tasks:
+        if task["id"] == task_id:
+            task["completed"] = True
+            save_tasks(tasks)
+            print("Task marked as complete")
+            return
+
+    print("Task not found")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["add", "list"])
+    parser.add_argument("command", choices=["add", "list", "complete"])
     parser.add_argument("value", nargs="?")
     args = parser.parse_args()
 
@@ -47,6 +65,10 @@ def main():
         add_task(args.value)
     elif args.command == "list":
         list_tasks()
+    elif args.command == "complete":
+        if not args.value:
+            parser.error("Task ID is required")
+        mark_task_as_complete(args.value)
 
 
 if __name__ == "__main__":
