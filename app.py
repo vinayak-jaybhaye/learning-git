@@ -35,9 +35,27 @@ def list_tasks():
         print(f'{task["id"]}. {task["title"]} [{status}]')
 
 
+def delete_task(id):
+    try:
+        task_id = int(id)
+    except (TypeError, ValueError):
+        print("Invalid task ID")
+        return
+
+    tasks = load_tasks()
+    for i, task in enumerate(tasks):
+        if task["id"] == task_id:
+            del tasks[i]
+            save_tasks(tasks)
+            print("Task deleted")
+            return
+
+    print("Task not found")
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=["add", "list"])
+    parser.add_argument("command", choices=["add", "list", "delete"])
     parser.add_argument("value", nargs="?")
     args = parser.parse_args()
 
@@ -47,6 +65,10 @@ def main():
         add_task(args.value)
     elif args.command == "list":
         list_tasks()
+    elif args.command == "delete":
+        if not args.value:
+            parser.error("Task ID is required")
+        delete_task(args.value)
 
 
 if __name__ == "__main__":
